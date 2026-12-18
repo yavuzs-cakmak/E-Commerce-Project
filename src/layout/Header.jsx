@@ -10,6 +10,7 @@ import { TbMenuDeep } from "react-icons/tb";
 import { useSelector, useDispatch } from 'react-redux'; 
 import Gravatar from 'react-gravatar';
 import { setUser } from '../store/actions/clientActions';
+import { api } from '../api/axiosInstance';
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,6 +24,7 @@ const Header = () => {
 
     const handleLogout = () => {
         localStorage.removeItem('token');
+        delete api.defaults.headers.common['Authorization'];
         dispatch(setUser({})); 
         setIsMenuOpen(false); 
     };

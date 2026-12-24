@@ -12,12 +12,22 @@ import Gravatar from 'react-gravatar';
 import { setUser } from '../store/actions/clientActions';
 import { api } from '../api/axiosInstance';
 
+const getCategoryPath = (category) => {
+    const genderSlug = category.gender === 'k' ? 'kadin' : 'erkek';
+    const nameSlug = category.code.split(':')[1] || category.title.toLowerCase();
+    return `/shop/${genderSlug}/${nameSlug}/${category.id}`;
+};
+
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobileShopOpen, setIsMobileShopOpen] = useState(false);
 
     const dispatch = useDispatch();
     const user = useSelector((state) => state.client.user);
+
+    const categories = useSelector((state) => state.product.categories);
+    const womenCategories = categories.filter((c) => c.gender === 'k');
+    const menCategories = categories.filter((c) => c.gender === 'e');
 
     const token = localStorage.getItem('token');
     const isAuthLoading = token && !user?.name;
@@ -83,18 +93,32 @@ const Header = () => {
                                 </div>
 
                                 {isMobileShopOpen && (
-                                    <div className="flex flex-col items-center gap-3 mt-4 mb-2 text-xl">
-                                        <h3 className="font-bold text-primary-text text-2xl mb-1">Kadın</h3>
-                                        <Link to="/shop/kadin/bags/1" className="hover:text-third-color" onClick={() => setIsMenuOpen(false)}>Bags</Link>
-                                        <Link to="/shop/kadin/belts/2" className="hover:text-third-color" onClick={() => setIsMenuOpen(false)}>Belts</Link>
-                                        <Link to="/shop/kadin/ayakkabi/3" className="hover:text-third-color mb-3" onClick={() => setIsMenuOpen(false)}>Ayakkabı</Link>
-                                        
-                                        <h3 className="font-bold text-primary-text text-2xl mb-1">Erkek</h3>
-                                        <Link to="/shop/erkek/bags/4" className="hover:text-third-color" onClick={() => setIsMenuOpen(false)}>Bags</Link>
-                                        <Link to="/shop/erkek/belts/5" className="hover:text-third-color" onClick={() => setIsMenuOpen(false)}>Belts</Link>
-                                        <Link to="/shop/erkek/gomlek/11" className="hover:text-third-color" onClick={() => setIsMenuOpen(false)}>Gömlek</Link>
-                                    </div>
-                                )}
+                             <div className="flex flex-col items-center gap-3 mt-4 mb-2 text-xl">
+                              <h3 className="font-bold text-primary-text text-2xl mb-1">Kadın</h3>
+                               {womenCategories.map((cat) => (
+                                <Link
+                                 key={cat.id}
+                                 to={getCategoryPath(cat)}
+                                 className="hover:text-third-color"
+                                 onClick={() => setIsMenuOpen(false)}
+                                >
+                                {cat.title}
+                                </Link>
+                            ))}
+
+        <h3 className="font-bold text-primary-text text-2xl mt-3 mb-1">Erkek</h3>
+        {menCategories.map((cat) => (
+            <Link
+                key={cat.id}
+                to={getCategoryPath(cat)}
+                className="hover:text-third-color"
+                onClick={() => setIsMenuOpen(false)}
+            >
+                {cat.title}
+            </Link>
+        ))}
+    </div>
+)}
                             </div>
 
                             <Link to="/about" className="hover:text-third-color transition-colors" onClick={() => setIsMenuOpen(false)}>About</Link>
@@ -146,26 +170,38 @@ const Header = () => {
                         <ChevronDown size={16} className="text-secondary-text group-hover:text-third-color transition-colors" />
                         <div className="absolute top-full -left-10 w-112.5 hidden group-hover:flex z-50 cursor-default shadow-xl border border-gray-100 rounded bg-white">
                             <div className="w-full flex p-6 gap-6">
-                                <div className="flex-1 flex flex-col gap-4">
-                                    <h3 className="font-bold text-primary-text mb-1">Kadın</h3>
-                                    <div className="flex flex-col gap-3 font-normal">
-                                        <Link to="/shop/kadin/bags/1" className="text-sm text-secondary-text hover:text-third-color transition-colors">Bags</Link>
-                                        <Link to="/shop/kadin/belts/2" className="text-sm text-secondary-text hover:text-third-color transition-colors">Belts</Link>
-                                        <Link to="/shop/kadin/ayakkabi/3" className="text-sm text-secondary-text hover:text-third-color transition-colors">Ayakkabı</Link>
-                                    </div>
-                                </div>
-
-                                <div className="flex-1 flex flex-col gap-4">
-                                    <h3 className="font-bold text-primary-text mb-1">Erkek</h3>
-                                    <div className="flex flex-col gap-3 font-normal">
-                                        <Link to="/shop/erkek/bags/4" className="text-sm text-secondary-text hover:text-third-color transition-colors">Bags</Link>
-                                        <Link to="/shop/erkek/belts/5" className="text-sm text-secondary-text hover:text-third-color transition-colors">Belts</Link>
-                                        <Link to="/shop/erkek/gomlek/11" className="text-sm text-secondary-text hover:text-third-color transition-colors">Gömlek</Link>
-                                    </div>
-                                </div>
-
-                                <div className="flex-1 bg-third-color rounded flex items-center justify-center p-4 min-h-30"></div>
+                              <div className="flex-1 flex flex-col gap-4">
+                               <h3 className="font-bold text-primary-text mb-1">Kadın</h3>
+                                <div className="flex flex-col gap-3 font-normal">
+                                  {womenCategories.map((cat) => (
+                                   <Link
+                                    key={cat.id}
+                                    to={getCategoryPath(cat)}
+                                    className="text-sm text-secondary-text hover:text-third-color transition-colors"
+                                   >
+                                   {cat.title}
+                                 </Link>
+                                 ))}
+                              </div>
                             </div>
+
+    <div className="flex-1 flex flex-col gap-4">
+        <h3 className="font-bold text-primary-text mb-1">Erkek</h3>
+        <div className="flex flex-col gap-3 font-normal">
+            {menCategories.map((cat) => (
+                <Link
+                    key={cat.id}
+                    to={getCategoryPath(cat)}
+                    className="text-sm text-secondary-text hover:text-third-color transition-colors"
+                >
+                    {cat.title}
+                </Link>
+            ))}
+        </div>
+    </div>
+    <div className="flex-1 bg-third-color rounded flex items-center justify-center p-4 min-h-30"></div>
+</div>
+                            
                         </div>
                     </div>
                     

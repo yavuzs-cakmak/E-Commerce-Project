@@ -3,13 +3,19 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, LayoutGrid, List } from 'lucide-react';
 import ProductCard from '../components/ProductCard'; 
 import { allProductsData } from '../data/allProductsData'; 
-import { categoriesData, brandsData } from '../data/shopData';
+import { brandsData } from '../data/shopData';
+import { useSelector } from 'react-redux';
 
 const ShopPage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [viewMode, setViewMode] = useState('grid');
     const [selectedSort, setSelectedSort] = useState('popularity');
     const [appliedSort, setAppliedSort] = useState('popularity');
+    const categories = useSelector((state) => state.product.categories);
+
+    const topCategories = [...categories]
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 5);
 
     const handleNext = () => {
     if (currentPage < 3) {
@@ -38,6 +44,12 @@ const getSortedProducts = () => {
   return productsCopy;
 };
 
+const getCategoryPath = (category) => {
+  const genderSlug = category.gender === 'k' ? 'kadin' : 'erkek';
+  const nameSlug = category.code.split(':')[1] || category.title.toLowerCase();
+  return `/shop/${genderSlug}/${nameSlug}/${category.id}`;
+};
+
 const displayedProducts = getSortedProducts();
 
 const handleFilter = () => {
@@ -58,18 +70,24 @@ return (
   </section>
   <section className="w-full bg-gray-50 pb-12">
     <div className="max-w-6xl mx-auto px-4 md:px-10">
-     <div className="flex flex-col lg:flex-row gap-4">
-       {categoriesData.map((cat)=>(
-        <div key={cat.id} className="relative w-full aspect-4/5 overflow-hidden group cursor-pointer"> 
-        <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors z-10"/>
-        <img src={cat.image} alt={cat.title} className="w-full h-full object-cover"/>
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-white gap-2.5">
-            <h5 className="font-bold text-base/6 tracking-[0.1px]">{cat.title}</h5>
-            <p className="font-normal text-sm/5 tracking-[0.1px]">{cat.items}</p>
-        </div>
-        </div>
-       ))}
-     </div>
+      <div className="flex flex-col lg:flex-row gap-4">
+        {topCategories.map((cat) => (
+          <Link
+            key={cat.id}
+            to={getCategoryPath(cat)}
+            className="relative w-full aspect-4/5 overflow-hidden group cursor-pointer"
+          >
+            <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors z-10" />
+            <img src={cat.img} alt={cat.title} className="w-full h-full object-cover" />
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-white gap-2.5">
+              <h5 className="font-bold text-base/6 tracking-[0.1px]">
+                {cat.gender === 'k' ? 'Kadın' : 'Erkek'} - {cat.title}
+              </h5>
+              <p className="font-normal text-sm/5 tracking-[0.1px]">Rating: {cat.rating}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   </section>
   <section className="w-full bg-white py-6">
